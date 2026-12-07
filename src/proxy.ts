@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isSupabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/env";
+import { buildCsp } from "@/lib/csp";
 
 const PROTECTED = ["/dashboard", "/onboarding"];
 const GUEST_ONLY = ["/login", "/signup"];
@@ -14,7 +15,18 @@ const matches = (path: string, list: string[]) =>
  */
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  let response = NextResponse.next({ request });
+  const nonce = btoa(crypto.randomUUID());
+  const csp = buildCsp(nonce, supabaseUrl);
+  // Pass the nonce to the renderer (Next.js reads it from the CSP request header) and send the policy to the browser.
+  const next = () => {
+    const h = new Headers(request.headers);
+    h.set("x-nonce", nonce);
+    h.set("content-security-policy", csp);
+    const r = NextResponse.next({ request: { headers: h } });
+    r.headers.set("Content-Security-Policy", csp);
+    return r;
+  };
+  let response = next();
 
   // If Supabase falls back to the Site URL, the sign-in code lands on "/".
   // Send it on to the callback so the login still completes.
@@ -40,7 +52,7 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = next();
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         Object.entries(headers ?? {}).forEach(([k, v]) => response.headers.set(k, v));
       },

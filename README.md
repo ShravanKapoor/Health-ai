@@ -29,9 +29,16 @@ Without Supabase keys the homepage still works and sign-in shows a setup note. W
 
 **Render (alternative):** New > Web Service, build command `npm ci && npm run build`, start command `npm start`, same environment variables. The free plan sleeps after 15 idle minutes and takes about a minute to wake.
 
-## Keep the free database awake
+## Production safety
 
-Add repository secrets `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. The `Keep Supabase awake` workflow then pings the database once a day.
+- **Database setup:** run every file in `supabase/migrations/` in order in the SQL Editor (each is safe to re-run). `0003_safety.sql` adds rate limiting, self-service account deletion and the keep-awake ping.
+- **Backups:** nightly encrypted dumps via GitHub Actions. Setup and restore steps: [docs/backups.md](docs/backups.md).
+- **Keep the free database awake:** add repository secrets `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`; the `Keep Supabase awake` workflow calls a tiny function daily.
+- **Rate limiting:** sign-in, sign-up, password reset, food search, saving and data export are limited per person and per IP, shared across servers through Postgres. Set `RATE_LIMIT_SECRET` (any long random string) in Vercel so signed-out limits are shared too; without it they are per server instance.
+- **Error monitoring:** set `SENTRY_DSN` (free Sentry Developer plan) in Vercel. Server and browser errors are reported with the page path only, never form contents. Without it, errors still go to Vercel's logs.
+- **Your data:** people can download everything (Settings > Download my data) or delete their account, which cascades to every table. New tables must reference `auth.users ... on delete cascade`, turn on RLS (a unit test checks both) and be added to `USER_TABLES` in `src/lib/account.ts`.
+- **Headers:** strict per-request CSP with nonces, HSTS, no framing, `nosniff`, a tight Permissions-Policy.
+- **Legal:** `/privacy` and `/terms`. Set `NEXT_PUBLIC_CONTACT_EMAIL` so they show a contact address.
 
 ## Scripts
 
