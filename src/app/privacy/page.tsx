@@ -38,7 +38,7 @@ export default function Privacy() {
         <ul>
           <li><b>Supabase</b>: database and sign-in. Data is stored in Seoul, South Korea, encrypted at rest.</li>
           <li><b>Vercel</b>: hosts the website.</li>
-          <li><b>USDA FoodData Central</b> and <b>Open Food Facts</b>: when you search for a food, the search words (never your account) are sent to them.</li>
+          <li><b>USDA FoodData Central</b>, <b>FatSecret</b> and <b>Open Food Facts</b>: when you search for a food, the search words (never your account) are sent to them.</li>
           <li><b>Sentry</b>: receives crash reports (error and page only), if error monitoring is switched on.</li>
           <li><b>Brevo</b> or <b>Resend</b>: deliver the weekly report email, only if you turn it on. Every report has a one-click unsubscribe link.</li>
           <li><b>Your browser&apos;s push service</b> (for example Google or Apple): delivers reminder notifications, if you turn them on. It sees only the reminder text.</li>

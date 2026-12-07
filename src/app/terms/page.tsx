@@ -34,7 +34,7 @@ export default function Terms() {
         <p>What you log is yours. You give us permission to store and process it only to run Health.AI for you. You can download or delete it at any time in <Link href="/dashboard/settings">Settings</Link>. See the <Link href="/privacy">privacy policy</Link> for details.</p>
 
         <h2>Food data</h2>
-        <p>Food search results come from USDA FoodData Central, Open Food Facts (available under the Open Database License) and our own list. Nutrition values can be wrong or out of date; check labels where it matters.</p>
+        <p>Food search results come from the Indian Food Composition Tables (IFCT 2017), USDA FoodData Central, FatSecret, Open Food Facts (available under the Open Database License) and our own list. Nutrition values can be wrong or out of date; check labels where it matters.</p>
 
         <h2>Availability</h2>
         <p>Health.AI is free and runs on free hosting plans. We work hard to keep it up and to protect your data with daily backups, but we can&apos;t promise it will always be available or error-free, and features may change. We&apos;ll give notice in the app before shutting the service down so you can download your data.</p>
