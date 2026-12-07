@@ -598,3 +598,9 @@ a.seg-btn[aria-current="true"] { background: var(--glass-strong); box-shadow: 0 
 .mini-bars i.hit { background: var(--mint); }
 .settings-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 700px) { .settings-row { grid-template-columns: minmax(0, 1fr); } }
+.ai-estimate { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--mint) 55%, var(--line)); background: transparent; color: var(--ink); font: 600 15px var(--font-sans); cursor: pointer; }
+.ai-estimate.strong { border-style: solid; background: color-mix(in srgb, var(--mint) 14%, transparent); }
+.ai-estimate:hover { border-color: var(--mint); }
+.ai-estimate:disabled { opacity: 0.7; cursor: progress; }
+.result.ai { border-color: color-mix(in srgb, var(--mint) 35%, transparent); }
+.src-ai { background: color-mix(in srgb, var(--mint) 25%, transparent); }
