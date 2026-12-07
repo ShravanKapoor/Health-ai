@@ -81,3 +81,17 @@ export const getMoods = cache(async (from: string, to: string) => {
   const { data } = await supabase.from("mood_logs").select("logged_on, mood, energy, note").eq("user_id", user.id).gte("logged_on", from).lte("logged_on", to).order("logged_on");
   return (data ?? []) as MoodLog[];
 });
+
+export const getActivity = cache(async (day: string) => {
+  const { supabase, user } = await requireUser();
+  const [conn, act] = await Promise.all([
+    supabase.from("wearable_connections").select("provider, connected_at, last_sync_at").eq("user_id", user.id).eq("provider", "google_health").maybeSingle(),
+    supabase.from("activity_logs").select("day, steps, active_kcal").eq("user_id", user.id).lte("day", day).order("day", { ascending: false }).limit(7),
+  ]);
+  return {
+    ready: !conn.error,
+    connected: !!conn.data,
+    lastSync: (conn.data?.last_sync_at as string | null) ?? null,
+    days: (act.data ?? []) as { day: string; steps: number | null; active_kcal: number | null }[],
+  };
+});

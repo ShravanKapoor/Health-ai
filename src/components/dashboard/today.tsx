@@ -13,7 +13,7 @@ import { FoodSheet } from "./food-sheet";
 import { MacroBars } from "./macro-bars";
 import { SetupNotice } from "./setup-notice";
 import { MoodCard } from "./mood-card";
-import { Reminders } from "./reminders";
+import { ActivityCard } from "./activity-card";
 import { Body3D } from "./body-3d";
 import { LevelCard, StreakChip } from "./level-card";
 import type { Badge } from "@/lib/gamify";
@@ -31,12 +31,13 @@ type Props = {
   foods: FoodLog[]; totals: Totals; waterMl: number; weight: WeightLog | null; prevWeight: WeightLog | null;
   mood: MoodLog | null;
   heightCm: number;
+  activity: { available: boolean; ready: boolean; connected: boolean; lastSync: string | null; days: { day: string; steps: number | null; active_kcal: number | null }[] };
   progress: { level: number; xp: number; next: number; floor: number; pct: number; streak: number; badges: Badge[] };
 };
 
 const card = (i: number) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 * i, type: "spring" as const, stiffness: 120, damping: 18 } });
 
-export function Today({ name, goal, units, today, ready, foods, totals, waterMl, weight, prevWeight, mood, progress, heightCm }: Props) {
+export function Today({ name, goal, units, today, ready, foods, totals, waterMl, weight, prevWeight, mood, progress, heightCm, activity }: Props) {
   const [sheet, setSheet] = useState<Meal | null>(null);
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
@@ -98,7 +99,7 @@ export function Today({ name, goal, units, today, ready, foods, totals, waterMl,
         </motion.section>
 
         <motion.section className="glass tile" {...card(6)}>
-          <Reminders />
+          <ActivityCard today={today} {...activity} />
         </motion.section>
 
         <motion.section className="glass tile wide" {...card(7)}>
