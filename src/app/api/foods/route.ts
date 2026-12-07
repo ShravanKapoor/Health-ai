@@ -1,0 +1,35 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { searchBuiltin } from "@/lib/foods/builtin";
+import { searchOpenFoodFacts, searchUsda } from "@/lib/foods/online";
+import type { Food } from "@/lib/foods/types";
+
+/** Food search for signed-in people: built-in list first, then USDA and Open Food Facts. */
+export async function GET(req: NextRequest) {
+  if (!isSupabaseConfigured) return NextResponse.json({ error: "Not configured." }, { status: 503 });
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+
+  const q = (req.nextUrl.searchParams.get("q") ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+  if (q.length < 2) return NextResponse.json({ foods: [], sources: [] });
+
+  const local = searchBuiltin(q, 8);
+  const settle = async (p: Promise<Food[]>) => { try { return await p; } catch { return null; } };
+  const [usda, off] = await Promise.all([settle(searchUsda(q)), settle(searchOpenFoodFacts(q))]);
+
+  const seen = new Set<string>();
+  const foods: Food[] = [];
+  for (const f of [...local, ...(usda ?? []), ...(off ?? [])]) {
+    const key = `${f.name.toLowerCase()}|${(f.brand ?? "").toLowerCase()}|${f.kcal}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    foods.push(f);
+    if (foods.length >= 30) break;
+  }
+  return NextResponse.json(
+    { foods, offline: [usda === null && "USDA", off === null && "Open Food Facts"].filter(Boolean) },
+    { headers: { "Cache-Control": "private, max-age=300" } },
+  );
+}

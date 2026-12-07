@@ -1,8 +1,17 @@
 "use client";
+import Link from "next/link";
 import { motion } from "motion/react";
+import { useOptimistic, useState, useTransition } from "react";
 import { CalorieRing } from "@/components/calorie-ring";
+import { AnimatedNumber } from "@/components/animated-number";
 import { kgToLb } from "@/lib/nutrition";
+import { MEALS, MEAL_LABEL, mealForHour, type Meal } from "@/lib/foods/types";
 import type { Goal } from "@/lib/dal";
+import type { FoodLog, Totals, WeightLog } from "@/lib/logs";
+import { addWater, logWeight, undoWater } from "@/app/dashboard/actions";
+import { FoodSheet } from "./food-sheet";
+import { MacroBars } from "./macro-bars";
+import { SetupNotice } from "./setup-notice";
 
 const GOAL_LABEL = { lose: "Losing weight", maintain: "Staying steady", gain: "Building muscle" } as const;
 
@@ -11,15 +20,16 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-export function Today({ name, goal, units }: { name: string; goal: Goal; units: "metric" | "imperial" }) {
-  const macros = [
-    { n: "Protein", t: goal.protein_g, c: "var(--coral)" },
-    { n: "Carbs", t: goal.carbs_g, c: "var(--citrus)" },
-    { n: "Fat", t: goal.fat_g, c: "var(--sky)" },
-  ];
-  const weight = units === "imperial" ? `${Math.round(kgToLb(Number(goal.start_weight_kg)))} lb` : `${Number(goal.start_weight_kg)} kg`;
+type Props = {
+  name: string; goal: Goal; units: "metric" | "imperial"; today: string; ready: boolean;
+  foods: FoodLog[]; totals: Totals; waterMl: number; weight: WeightLog | null; prevWeight: WeightLog | null;
+};
+
+const card = (i: number) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 * i, type: "spring" as const, stiffness: 120, damping: 18 } });
+
+export function Today({ name, goal, units, today, ready, foods, totals, waterMl, weight, prevWeight }: Props) {
+  const [sheet, setSheet] = useState<Meal | null>(null);
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-  const card = (i: number) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 * i, type: "spring" as const, stiffness: 120, damping: 18 } });
 
   return (
     <div className="today">
@@ -31,42 +41,132 @@ export function Today({ name, goal, units }: { name: string; goal: Goal; units: 
         <span className="pill">{GOAL_LABEL[goal.goal]}</span>
       </header>
 
+      {!ready && <SetupNotice />}
+
       <div className="today-grid">
         <motion.section className="glass today-ring" {...card(0)}>
-          <CalorieRing eaten={0} target={goal.kcal_target} size={230} />
-          <div className="macros">
-            {macros.map((m) => (
-              <div className="macro" key={m.n}>
-                <span>{m.n}</span>
-                <div className="bar"><b style={{ width: "0%", background: m.c }} /></div>
-                <span className="nowrap">0 / {m.t} g</span>
-              </div>
-            ))}
-          </div>
+          <CalorieRing eaten={totals.kcal} target={goal.kcal_target} size={230} />
+          <MacroBars totals={totals} goal={goal} />
+          <motion.button className="btn btn-primary" onClick={() => setSheet(mealForHour(new Date().getHours()))} whileTap={{ scale: 0.96 }}>+ Log food</motion.button>
         </motion.section>
 
         <motion.section className="glass tile" {...card(1)}>
-          <h2>Water</h2>
-          <div className="water">
-            {Array.from({ length: 8 }).map((_, i) => <span key={i} className="glass-cup" aria-hidden="true" />)}
-          </div>
-          <p className="hint">Target <b className="nowrap">{(goal.water_ml / 1000).toFixed(1)} L</b> a day. Tracking arrives in the next update.</p>
+          <Water day={today} total={waterMl} target={goal.water_ml} />
         </motion.section>
 
         <motion.section className="glass tile" {...card(2)}>
-          <h2>Starting point</h2>
-          <p className="big-num nowrap">{weight}</p>
-          <p className="hint">Your weight chart starts here once weigh-ins are added.</p>
+          <Weight day={today} units={units} weight={weight} prev={prevWeight} start={Number(goal.start_weight_kg)} />
         </motion.section>
 
         <motion.section className="glass tile wide" {...card(3)}>
-          <h2>Your food diary is coming next</h2>
-          <p className="hint">Search foods, scan barcodes and log meals in the next update. Your targets are saved and ready.</p>
+          <div className="tile-head">
+            <h2>Meals</h2>
+            <Link href="/dashboard/diary" className="link">Open diary →</Link>
+          </div>
           <div className="soon-row">
-            {["Breakfast", "Lunch", "Dinner", "Snacks"].map((m) => <span key={m} className="meal-slot">{m}<small>0 kcal</small></span>)}
+            {MEALS.map((m) => {
+              const list = foods.filter((f) => f.meal === m);
+              const kcal = list.reduce((s, f) => s + f.kcal, 0);
+              return (
+                <motion.button key={m} className={`meal-slot${list.length ? " filled" : ""}`} onClick={() => setSheet(m)} whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>
+                  {MEAL_LABEL[m]}
+                  <small className="nowrap">{list.length ? `${kcal.toLocaleString("en-US")} kcal · ${list.length} item${list.length > 1 ? "s" : ""}` : "+ Add"}</small>
+                </motion.button>
+              );
+            })}
           </div>
         </motion.section>
       </div>
+
+      <FoodSheet open={sheet !== null} onClose={() => setSheet(null)} day={today} meal={sheet ?? "snacks"} dayLabel="Today" />
     </div>
+  );
+}
+
+function Water({ day, total, target }: { day: string; total: number; target: number }) {
+  const [ml, change] = useOptimistic(total, (s, d: number) => Math.max(0, s + d));
+  const [error, setError] = useState<string>();
+  const [, start] = useTransition();
+  const cups = Math.max(4, Math.min(16, Math.round(target / 250)));
+  const full = ml / 250;
+
+  const add = (d: number) => start(async () => {
+    setError(undefined);
+    change(d);
+    const r = await addWater(day, d);
+    if (!r.ok) setError(r.error);
+  });
+  const undo = () => start(async () => {
+    setError(undefined);
+    change(-250);
+    const r = await undoWater(day);
+    if (!r.ok) setError(r.error);
+  });
+
+  return (
+    <>
+      <div className="tile-head">
+        <h2>Water</h2>
+        <span className="nowrap"><b><AnimatedNumber value={ml} /></b> / {target.toLocaleString("en-US")} ml</span>
+      </div>
+      <div className="water" aria-label={`${ml} of ${target} ml`}>
+        {Array.from({ length: cups }).map((_, i) => {
+          const fill = Math.max(0, Math.min(1, full - i));
+          return (
+            <button key={i} className="glass-cup" onClick={() => add(250)} aria-label="Add a glass (250 ml)" tabIndex={i === 0 ? 0 : -1}>
+              <motion.i initial={false} animate={{ height: `${fill * 100}%` }} transition={{ type: "spring", stiffness: 120, damping: 14, delay: i * 0.03 }} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="water-btns">
+        <motion.button className="btn small" onClick={() => add(250)} whileTap={{ scale: 0.94 }}>+250 ml</motion.button>
+        <motion.button className="btn small" onClick={() => add(500)} whileTap={{ scale: 0.94 }}>+500 ml</motion.button>
+        <button className="btn small ghost" onClick={undo} disabled={ml <= 0}>Undo</button>
+      </div>
+      {error ? <p className="err-line" role="alert">{error}</p> : <p className="hint">{ml >= target ? "Target reached. Nice work." : `${(target - ml).toLocaleString("en-US")} ml to go.`}</p>}
+    </>
+  );
+}
+
+function Weight({ day, units, weight, prev, start: startKg }: { day: string; units: "metric" | "imperial"; weight: WeightLog | null; prev: WeightLog | null; start: number }) {
+  const show = (kg: number) => (units === "imperial" ? Math.round(kgToLb(kg) * 10) / 10 : Math.round(kg * 10) / 10);
+  const unit = units === "imperial" ? "lb" : "kg";
+  const current = weight?.weight_kg ?? startKg;
+  const [value, setValue] = useState(String(show(current)));
+  const [error, setError] = useState<string>();
+  const [saved, setSaved] = useState(false);
+  const [pending, start] = useTransition();
+  const loggedToday = weight?.logged_on === day;
+  const base = loggedToday ? prev?.weight_kg ?? startKg : weight?.weight_kg ?? startKg;
+  const diff = show(current) - show(base);
+
+  const save = () => start(async () => {
+    setError(undefined); setSaved(false);
+    const v = Number(value.replace(",", "."));
+    if (!Number.isFinite(v)) return setError("Enter a number.");
+    const r = await logWeight(day, v, units);
+    if (r.ok) setSaved(true); else setError(r.error);
+  });
+
+  return (
+    <>
+      <div className="tile-head">
+        <h2>Weight</h2>
+        <Link href="/dashboard/progress" className="link">Trend →</Link>
+      </div>
+      <p className="big-num nowrap"><AnimatedNumber value={show(current)} decimals={1} /> <small>{unit}</small></p>
+      <p className="hint">
+        {loggedToday ? "Logged today" : weight ? `Last weigh-in ${weight.logged_on}` : "Starting weight"}
+        {(loggedToday || weight) && diff !== 0 ? <> · <b style={{ color: "var(--ink)" }}>{diff > 0 ? "+" : "−"}{Math.abs(Math.round(diff * 10) / 10)} {unit}</b></> : null}
+      </p>
+      <form className="weigh" onSubmit={(e) => { e.preventDefault(); save(); }}>
+        <label className="sr-only" htmlFor="w-in">Today&apos;s weight in {unit}</label>
+        <input id="w-in" inputMode="decimal" value={value} onChange={(e) => { setValue(e.target.value); setSaved(false); }} />
+        <span>{unit}</span>
+        <button className="btn small btn-primary" disabled={pending}>{pending ? "Saving" : saved ? "Saved ✓" : loggedToday ? "Update" : "Log"}</button>
+      </form>
+      {error && <p className="err-line" role="alert">{error}</p>}
+    </>
   );
 }

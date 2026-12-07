@@ -7,9 +7,9 @@ import { signOut } from "@/app/(auth)/actions";
 
 const LINKS = [
   { href: "/dashboard", label: "Today", soon: false, d: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 8v4l3 2" },
-  { href: "#diary", label: "Diary", soon: true, d: "M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2zM9 8h6M9 12h6" },
-  { href: "#progress", label: "Progress", soon: true, d: "M4 18l5-6 4 3 7-9" },
-  { href: "#insights", label: "Insights", soon: true, d: "M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z" },
+  { href: "/dashboard/diary", label: "Diary", soon: false, d: "M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2zM9 8h6M9 12h6" },
+  { href: "/dashboard/progress", label: "Progress", soon: false, d: "M4 18l5-6 4 3 7-9" },
+  { href: "/dashboard/insights", label: "Insights", soon: false, d: "M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z" },
 ];
 
 export function AppNav({ name }: { name: string }) {
@@ -19,7 +19,7 @@ export function AppNav({ name }: { name: string }) {
       <div className="app-logo"><Logo href="/dashboard" /></div>
       <ul>
         {LINKS.map((l) => {
-          const active = path === l.href;
+          const active = l.href === "/dashboard" ? path === l.href : path.startsWith(l.href);
           return (
             <li key={l.label}>
               {l.soon ? (

@@ -3,7 +3,8 @@ import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 
 /** Counts from the previous value to the new one. */
-export function AnimatedNumber({ value, duration = 0.8 }: { value: number; duration?: number }) {
+export function AnimatedNumber({ value, duration = 0.8, decimals = 0 }: { value: number; duration?: number; decimals?: number }) {
+  const fmt = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   const ref = useRef<HTMLSpanElement>(null);
   const prev = useRef(0);
   const inView = useInView(ref, { once: true });
@@ -13,7 +14,7 @@ export function AnimatedNumber({ value, duration = 0.8 }: { value: number; durat
     const el = ref.current;
     if (!el || !inView) return;
     if (reduce) {
-      el.textContent = value.toLocaleString("en-US");
+      el.textContent = fmt(value);
       prev.current = value;
       return;
     }
@@ -21,10 +22,11 @@ export function AnimatedNumber({ value, duration = 0.8 }: { value: number; durat
     const controls = animate(prev.current, value, {
       duration,
       ease: [0.2, 0.8, 0.2, 1],
-      onUpdate: (v) => { prev.current = v; el.textContent = Math.round(v).toLocaleString("en-US"); },
+      onUpdate: (v) => { prev.current = v; el.textContent = fmt(v); },
     });
     return () => controls.stop();
-  }, [value, inView, reduce, duration]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, inView, reduce, duration, decimals]);
 
-  return <span ref={ref} className="nowrap">{value.toLocaleString("en-US")}</span>;
+  return <span ref={ref} className="nowrap">{fmt(value)}</span>;
 }

@@ -62,3 +62,6 @@ export const ftInToCm = (ft: number, inch: number) => (ft * 12 + inch) * 2.54;
 function roundTo(n: number, step: number) {
   return Math.round(n / step) * step;
 }
+
+/** Used only if a goal row is somehow missing. */
+export const FALLBACK_GOAL = { goal: "maintain" as const, kcal_target: 2000, protein_g: 120, carbs_g: 230, fat_g: 65, water_ml: 2000, start_weight_kg: 70 };
