@@ -474,3 +474,29 @@ a.seg-btn[aria-current="true"] { background: var(--glass-strong); box-shadow: 0 
 .split { display: flex; height: 18px; gap: 2px; border-radius: 9px; overflow: hidden; }
 .split span { min-width: 4px; }
 .split-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+/* Mood, levels and badges */
+.streak { display: inline-flex; align-items: center; gap: 6px; }
+.head-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.mood-row { display: flex; justify-content: space-between; gap: 4px; }
+.mood-btn { font-size: 30px; line-height: 1; width: 48px; height: 48px; border-radius: 50%; border: 1px solid transparent; background: none; cursor: pointer; filter: grayscale(0.7); opacity: 0.75; }
+.mood-btn[aria-checked="true"] { filter: none; opacity: 1; border-color: var(--mint); background: color-mix(in srgb, var(--mint) 14%, transparent); }
+.energy-row { display: flex; align-items: center; gap: 2px; }
+.energy-row .hint { margin-right: 8px; }
+.bolt { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.bolt svg { fill: currentColor; transition: transform 0.15s; }
+.bolt:hover svg { transform: scale(1.2); }
+.bolt.on { color: var(--citrus); }
+.xp { display: grid; gap: 6px; }
+.xp-bar { height: 12px; border-radius: 9px; background: var(--line); overflow: hidden; }
+.xp-bar.small { height: 6px; }
+.xp-bar b { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--mint), var(--sky)); }
+.badge-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.badge-mini { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; background: var(--glass-strong); border: 1px solid var(--edge); }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.badge-card { padding: 16px; display: grid; gap: 6px; justify-items: start; filter: grayscale(0.9); opacity: 0.7; }
+.badge-card.earned { filter: none; opacity: 1; border-color: color-mix(in srgb, var(--mint) 50%, var(--edge)); }
+.badge-card .hint { margin: 0; font-size: 13px; }
+.badge-card .xp-bar { width: 100%; }
+.badge-icon { font-size: 34px; line-height: 1; }
+.section-title { font-size: 26px; margin-top: 8px; }

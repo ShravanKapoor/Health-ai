@@ -63,3 +63,20 @@ export function insights(days: DayStat[], t: Targets, weightChange: number | nul
   }
   return out;
 }
+
+/** Links mood/energy check-ins to eating, once there are enough of them. */
+export function moodInsight(moods: { logged_on: string; mood: number; energy: number }[], days: Map<string, { kcal: number; protein: number; entries: number }>): Insight[] {
+  if (moods.length < 5) return moods.length ? [{ tone: "info", title: `${moods.length} mood check-in${moods.length > 1 ? "s" : ""} this month`, body: "After five check-ins, this page will show how your energy lines up with what you eat." }] : [];
+  const avgMood = avg(moods.map((m) => m.mood));
+  const avgEnergy = avg(moods.map((m) => m.energy));
+  const out: Insight[] = [{ tone: avgMood >= 3.5 ? "good" : "info", title: `Mood averaged ${avgMood.toFixed(1)} of 5`, body: `Energy averaged ${avgEnergy.toFixed(1)} of 5 across ${moods.length} check-ins in the last 30 days.` }];
+  const paired = moods.map((m) => ({ e: m.energy, d: days.get(m.logged_on) })).filter((x) => x.d && x.d.entries > 0) as { e: number; d: { kcal: number; protein: number } }[];
+  const high = paired.filter((x) => x.e >= 4);
+  const low = paired.filter((x) => x.e <= 2);
+  if (high.length >= 2 && low.length >= 2) {
+    const ph = avg(high.map((x) => x.d.protein));
+    const pl = avg(low.map((x) => x.d.protein));
+    if (Math.abs(ph - pl) >= 10) out.push({ tone: "info", title: ph > pl ? "More protein, more energy" : "Energy isn't tracking protein", body: `On high-energy days you averaged ${r(ph)} g protein, versus ${r(pl)} g on low-energy days.` });
+  }
+  return out;
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentGoal, getProfile } from "@/lib/dal";
-import { getDay } from "@/lib/logs";
+import { getDay, getMood } from "@/lib/logs";
+import { getProgress } from "@/lib/activity";
 import { getToday } from "@/lib/today";
 import { Today } from "@/components/dashboard/today";
 import { FALLBACK_GOAL } from "@/lib/nutrition";
@@ -9,13 +10,15 @@ export const metadata: Metadata = { title: "Today" };
 
 export default async function DashboardPage() {
   const { today } = await getToday();
-  const [{ profile }, goal, day] = await Promise.all([getProfile(), getCurrentGoal(), getDay(today)]);
+  const [{ profile }, g, day, mood] = await Promise.all([getProfile(), getCurrentGoal(), getDay(today), getMood(today)]);
+  const goal = g ?? FALLBACK_GOAL;
+  const progress = await getProgress(today, goal);
   const first = (profile?.display_name ?? "").split(" ")[0];
   return (
     <Today
       key={today}
       name={first}
-      goal={goal ?? FALLBACK_GOAL}
+      goal={goal}
       units={profile?.units ?? "metric"}
       today={today}
       ready={day.ready}
@@ -24,6 +27,8 @@ export default async function DashboardPage() {
       waterMl={day.waterMl}
       weight={day.weight}
       prevWeight={day.prevWeight}
+      mood={mood.mood}
+      progress={progress}
     />
   );
 }

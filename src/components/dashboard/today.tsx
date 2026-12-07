@@ -12,6 +12,10 @@ import { addWater, logWeight, undoWater } from "@/app/dashboard/actions";
 import { FoodSheet } from "./food-sheet";
 import { MacroBars } from "./macro-bars";
 import { SetupNotice } from "./setup-notice";
+import { MoodCard } from "./mood-card";
+import { LevelCard, StreakChip } from "./level-card";
+import type { Badge } from "@/lib/gamify";
+import type { MoodLog } from "@/lib/logs";
 
 const GOAL_LABEL = { lose: "Losing weight", maintain: "Staying steady", gain: "Building muscle" } as const;
 
@@ -23,11 +27,13 @@ function greeting() {
 type Props = {
   name: string; goal: Goal; units: "metric" | "imperial"; today: string; ready: boolean;
   foods: FoodLog[]; totals: Totals; waterMl: number; weight: WeightLog | null; prevWeight: WeightLog | null;
+  mood: MoodLog | null;
+  progress: { level: number; xp: number; next: number; floor: number; pct: number; streak: number; badges: Badge[] };
 };
 
 const card = (i: number) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 * i, type: "spring" as const, stiffness: 120, damping: 18 } });
 
-export function Today({ name, goal, units, today, ready, foods, totals, waterMl, weight, prevWeight }: Props) {
+export function Today({ name, goal, units, today, ready, foods, totals, waterMl, weight, prevWeight, mood, progress }: Props) {
   const [sheet, setSheet] = useState<Meal | null>(null);
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
@@ -38,7 +44,10 @@ export function Today({ name, goal, units, today, ready, foods, totals, waterMl,
           <p className="hint" suppressHydrationWarning>{date}</p>
           <h1 suppressHydrationWarning>{greeting()}{name ? `, ${name}` : ""}</h1>
         </div>
-        <span className="pill">{GOAL_LABEL[goal.goal]}</span>
+        <div className="head-pills">
+          <StreakChip streak={progress.streak} level={progress.level} />
+          <span className="pill">{GOAL_LABEL[goal.goal]}</span>
+        </div>
       </header>
 
       {!ready && <SetupNotice />}
@@ -75,6 +84,14 @@ export function Today({ name, goal, units, today, ready, foods, totals, waterMl,
               );
             })}
           </div>
+        </motion.section>
+
+        <motion.section className="glass tile" {...card(4)}>
+          <MoodCard day={today} initial={mood} />
+        </motion.section>
+
+        <motion.section className="glass tile wide" {...card(5)}>
+          <LevelCard {...progress} />
         </motion.section>
       </div>
 

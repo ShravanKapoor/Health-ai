@@ -67,3 +67,17 @@ export const getRange = cache(async (from: string, to: string) => {
     weights: ((weights.data ?? []) as WeightLog[]).map((w) => ({ ...w, weight_kg: n(w.weight_kg) })),
   };
 });
+
+export type MoodLog = { logged_on: string; mood: number; energy: number; note: string | null };
+
+export const getMood = cache(async (day: string) => {
+  const { supabase, user } = await requireUser();
+  const { data, error } = await supabase.from("mood_logs").select("logged_on, mood, energy, note").eq("user_id", user.id).eq("logged_on", day).maybeSingle();
+  return { ready: !error, mood: (data as MoodLog | null) ?? null };
+});
+
+export const getMoods = cache(async (from: string, to: string) => {
+  const { supabase, user } = await requireUser();
+  const { data } = await supabase.from("mood_logs").select("logged_on, mood, energy, note").eq("user_id", user.id).gte("logged_on", from).lte("logged_on", to).order("logged_on");
+  return (data ?? []) as MoodLog[];
+});

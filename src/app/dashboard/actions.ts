@@ -90,3 +90,12 @@ export async function logWeight(d: string, value: number, units: "metric" | "imp
   const { error } = await supabase.from("weight_logs").upsert({ user_id: user.id, logged_on: d, weight_kg: Math.round(kg * 10) / 10 }, { onConflict: "user_id,logged_on" });
   return error ? fail("log weight", error) : done();
 }
+
+export async function saveMood(d: string, mood: number, energy: number, note: string): Promise<ActionResult> {
+  const p = z.object({ d: day, mood: z.number().int().min(1).max(5), energy: z.number().int().min(1).max(5), note: z.string().trim().max(200) }).safeParse({ d, mood, energy, note });
+  if (!p.success) return { ok: false, error: p.error.issues[0].message };
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase.from("mood_logs").upsert({ user_id: user.id, logged_on: d, mood, energy, note: p.data.note || null }, { onConflict: "user_id,logged_on" });
+  if (error && (error.code === "42P01" || error.code === "PGRST205")) return { ok: false, error: "Mood check-ins aren't set up yet. Run supabase/migrations/0004_mood.sql in the Supabase SQL Editor." };
+  return error ? fail("save mood", error) : done();
+}

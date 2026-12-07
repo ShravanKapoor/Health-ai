@@ -8,6 +8,10 @@ import { insights, streak, summarize, type DayStat } from "@/lib/insights";
 import { InsightList } from "@/components/dashboard/insight-list";
 import { StatTiles } from "@/components/dashboard/stat-tiles";
 import { SetupNotice } from "@/components/dashboard/setup-notice";
+import { BadgeGrid } from "@/components/dashboard/level-card";
+import { getProgress } from "@/lib/activity";
+import { getMoods } from "@/lib/logs";
+import { moodInsight } from "@/lib/insights";
 
 export const metadata: Metadata = { title: "Insights" };
 
@@ -35,6 +39,7 @@ export default async function InsightsPage() {
   let change = startW && endW && startW !== endW ? endW.weight_kg - startW.weight_kg : null;
   if (change !== null && imperial) change = kgToLb(change);
 
+  const [progress, moods] = await Promise.all([getProgress(today, goal), getMoods(addDays(today, -29), today)]);
   const s = summarize(days);
   const list = insights(days, { kcal: goal.kcal_target, protein: goal.protein_g, carbs: goal.carbs_g, fat: goal.fat_g, water: goal.water_ml, goal: goal.goal }, change, unit);
   const kcals = s.protein * 4 + s.carbs * 4 + s.fat * 9 || 1;
@@ -46,7 +51,7 @@ export default async function InsightsPage() {
       </header>
       {!data.ready && <SetupNotice />}
       <StatTiles tiles={[
-        { label: "Logging streak", value: streak(longDays), unit: "days", note: "Days in a row with food logged" },
+        { label: "Logging streak", value: streak(longDays), unit: "days", note: `Best ${progress.best} · Level ${progress.level}` },
         { label: "Average calories", value: Math.round(s.kcal), unit: "kcal", note: `Target ${goal.kcal_target.toLocaleString("en-US")} kcal` },
         { label: "Average protein", value: Math.round(s.protein), unit: "g", note: `Target ${goal.protein_g} g` },
       ]} />
@@ -65,7 +70,9 @@ export default async function InsightsPage() {
           </div>
         </section>
       )}
-      <InsightList items={list} />
+      <InsightList items={[...list, ...moodInsight(moods, longer.days)]} />
+      <h2 className="section-title">Badges <span className="hint">{progress.earned} of {progress.badges.length} earned · {progress.xp.toLocaleString("en-US")} XP</span></h2>
+      <BadgeGrid badges={progress.badges} />
       <p className="hint">These insights are general guidance from your own logs, not medical advice.</p>
     </div>
   );
