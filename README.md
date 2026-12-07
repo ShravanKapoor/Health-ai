@@ -12,7 +12,7 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-Without Supabase keys the homepage still works and sign-in shows a setup note.
+Without Supabase keys the homepage still works and sign-in shows a setup note. While `npm run dev` is running you can also preview the signed-in screens with sample data at http://localhost:3000/preview/onboarding and http://localhost:3000/preview/dashboard (these pages don't exist in production).
 
 ## Connect Supabase (free)
 
