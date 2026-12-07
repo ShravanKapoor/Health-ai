@@ -6,7 +6,7 @@ import { searchOpenFoodFacts, searchUsda } from "@/lib/foods/online";
 import { SOURCE_TRUST, type Food } from "@/lib/foods/types";
 import { canonicalQuery, matchScore, tokens } from "@/lib/foods/fuzzy";
 import { searchIfct } from "@/lib/foods/ifct-search";
-import { fatsecretConfigured, searchFatSecret } from "@/lib/foods/fatsecret";
+import { searchFatSecret } from "@/lib/foods/fatsecret";
 
 /** Food search: built-in dishes, IFCT 2017, USDA, FatSecret and Open Food Facts, ranked by match and source accuracy. */
 export async function GET(req: NextRequest) {
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
     if (foods.length >= 30) break;
   }
   return NextResponse.json(
-    { foods, offline: [usda === null && "USDA", fatsecretConfigured() && fs === null && "FatSecret", off === null && "Open Food Facts"].filter(Boolean), fatsecret: !!fs?.length },
+    { foods, offline: [usda === null && "USDA", off === null && "Open Food Facts"].filter(Boolean), fatsecret: !!fs?.length },
     { headers: { "Cache-Control": "private, max-age=300" } },
   );
 }
