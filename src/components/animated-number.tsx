@@ -17,12 +17,12 @@ export function AnimatedNumber({ value, duration = 0.8 }: { value: number; durat
       prev.current = value;
       return;
     }
+    // Start from the number on screen, so a tap mid-animation never jumps.
     const controls = animate(prev.current, value, {
       duration,
       ease: [0.2, 0.8, 0.2, 1],
-      onUpdate: (v) => { el.textContent = Math.round(v).toLocaleString("en-US"); },
+      onUpdate: (v) => { prev.current = v; el.textContent = Math.round(v).toLocaleString("en-US"); },
     });
-    prev.current = value;
     return () => controls.stop();
   }, [value, inView, reduce, duration]);
 

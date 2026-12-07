@@ -35,7 +35,7 @@ export function Hero() {
         <motion.h1 variants={container} initial="hidden" animate="show" aria-label={words.join(" ")}>
           {words.map((w, i) => (
             <span className="word-mask" key={i} aria-hidden="true">
-              <motion.span className="word" variants={word}>{w}</motion.span>
+              <motion.span className="word" variants={word}>{w}</motion.span>{" "}
             </span>
           ))}
         </motion.h1>
