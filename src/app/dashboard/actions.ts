@@ -21,6 +21,8 @@ function fail(what: string, err: { code?: string; message?: string }): ActionRes
 
 /** A day within a year of today (UTC give or take a day for time zones). */
 const day = z.string().regex(DAY_RE).refine((d) => Math.abs(daysBetween(todayIn("UTC"), d)) <= 366, "Pick a date within a year of today.");
+/** The database knows four sources; IFCT counts as built-in reference data and FatSecret as custom (external_id keeps the origin). */
+const dbSource = (s: string) => (s === "ifct" ? "builtin" : s === "fatsecret" ? "custom" : s);
 const done = (): ActionResult => { revalidatePath("/dashboard", "layout"); return { ok: true }; };
 
 const foodSchema = z.object({
@@ -34,7 +36,7 @@ const foodSchema = z.object({
   protein: z.number().min(0).max(1000),
   carbs: z.number().min(0).max(1000),
   fat: z.number().min(0).max(1000),
-  source: z.enum(["builtin", "off", "usda", "custom"]),
+  source: z.enum(["builtin", "ifct", "usda", "fatsecret", "off", "custom"]),
   externalId: z.string().max(60).optional(),
 });
 export type FoodInput = z.input<typeof foodSchema>;
@@ -51,7 +53,7 @@ export async function addFood(input: FoodInput): Promise<ActionResult> {
   const { error } = await supabase.from("food_logs").insert({
     user_id: user.id, eaten_on: v.day, meal: v.meal, name: v.name, brand: v.brand || null, serving: v.serving || null,
     quantity: Math.round(v.quantity * 100) / 100, kcal, protein_g: r1(v.protein), carbs_g: r1(v.carbs), fat_g: r1(v.fat),
-    source: v.source, external_id: v.externalId || null,
+    source: dbSource(v.source), external_id: v.externalId || null,
   });
   return error ? fail("add food", error) : done();
 }
@@ -112,7 +114,7 @@ export async function addFoods(items: FoodInput[]): Promise<ActionResult> {
     const kcal = Math.round(v.kcal * v.quantity);
     if (kcal > 10000) return { ok: false, error: `${v.name}: that's more than 10,000 kcal.` };
     const r1 = (x: number) => Math.min(9999, Math.round(x * v.quantity * 10) / 10);
-    rows.push({ user_id: user.id, eaten_on: v.day, meal: v.meal, name: v.name, brand: v.brand || null, serving: v.serving || null, quantity: Math.round(v.quantity * 100) / 100, kcal, protein_g: r1(v.protein), carbs_g: r1(v.carbs), fat_g: r1(v.fat), source: v.source, external_id: v.externalId || null });
+    rows.push({ user_id: user.id, eaten_on: v.day, meal: v.meal, name: v.name, brand: v.brand || null, serving: v.serving || null, quantity: Math.round(v.quantity * 100) / 100, kcal, protein_g: r1(v.protein), carbs_g: r1(v.carbs), fat_g: r1(v.fat), source: dbSource(v.source), external_id: v.externalId || null });
   }
   const { error } = await supabase.from("food_logs").insert(rows);
   return error ? fail("add foods", error) : done();

@@ -9,7 +9,7 @@ import { Scanner } from "./scanner";
 import { VoiceStep } from "./voice-step";
 import { PhotoStep } from "./photo-step";
 
-const SOURCE_LABEL = { builtin: "Common", usda: "USDA", off: "Open Food Facts", custom: "Custom" } as const;
+const SOURCE_LABEL = { builtin: "Common", ifct: "IFCT India", usda: "USDA", fatsecret: "FatSecret", off: "Open Food Facts", custom: "Custom" } as const;
 
 type Props = { open: boolean; onClose: () => void; day: string; meal: Meal; dayLabel: string };
 
@@ -20,7 +20,7 @@ export function FoodSheet(props: Props) {
 
 function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
   const [q, setQ] = useState("");
-  const [online, setOnline] = useState<{ q: string; foods: Food[]; offline: string[] } | null>(null);
+  const [online, setOnline] = useState<{ q: string; foods: Food[]; offline: string[]; fatsecret?: boolean } | null>(null);
   const [picked, setPicked] = useState<Food | null>(null);
   const [custom, setCustom] = useState(false);
   const [mode, setMode] = useState<"search" | "scan" | "voice" | "photo">("search");
@@ -45,7 +45,7 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
       try {
         const res = await fetch(`/api/foods?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
         const data = res.ok ? await res.json() : { foods: [], offline: ["search"] };
-        setOnline({ q: term, foods: data.foods ?? [], offline: data.offline ?? [] });
+        setOnline({ q: term, foods: data.foods ?? [], offline: data.offline ?? [], fatsecret: !!data.fatsecret });
       } catch (e) {
         if ((e as Error).name !== "AbortError") setOnline({ q: term, foods: [], offline: ["search"] });
       }
@@ -157,6 +157,7 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
                     </ul>
                   )}
                   {online?.q === term && online.offline.length ? <p className="hint">Some sources didn&apos;t answer ({online.offline.join(", ")}). Showing what we have.</p> : null}
+                  {online?.q === term && online.fatsecret && <a className="hint powered" href="https://www.fatsecret.com" target="_blank" rel="noopener noreferrer">Powered by fatsecret</a>}
                   <button className="btn ghost-add" onClick={() => setCustom(true)}>+ Add a custom food</button>
                 </motion.div>
               )}

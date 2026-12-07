@@ -1,4 +1,7 @@
-export type FoodSource = "builtin" | "off" | "usda" | "custom";
+export type FoodSource = "builtin" | "ifct" | "usda" | "fatsecret" | "off" | "custom";
+
+/** How much we trust each source, for ranking: curated and lab-analysed first, crowd-sourced last. */
+export const SOURCE_TRUST: Record<FoodSource, number> = { builtin: 1, ifct: 0.95, usda: 0.85, fatsecret: 0.8, off: 0.6, custom: 0.7 };
 
 /** One food as the search returns it: nutrients for ONE serving. */
 export type Food = {

@@ -604,3 +604,4 @@ a.seg-btn[aria-current="true"] { background: var(--glass-strong); box-shadow: 0 
 .ai-estimate:disabled { opacity: 0.7; cursor: progress; }
 .result.ai { border-color: color-mix(in srgb, var(--mint) 35%, transparent); }
 .src-ai { background: color-mix(in srgb, var(--mint) 25%, transparent); }
+.powered { font-size: 12px; text-decoration: none; justify-self: end; }

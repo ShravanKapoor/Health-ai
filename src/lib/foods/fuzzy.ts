@@ -78,7 +78,7 @@ export function wordScore(q: string, w: string) {
   if (q === w) return 1;
   if (q.length >= 3 && w.startsWith(q)) return 0.85;
   if (q.length >= 5 && q.startsWith(w) && w.length >= 4) return 0.7;
-  const allowed = q.length >= 8 ? 2 : q.length >= 4 ? 1 : 0;
+  const allowed = q.length >= 8 ? 2 : q.length >= 5 ? 1 : 0;
   if (allowed && q[0] === w[0] && distance(q, w, allowed) <= allowed) return 0.6;
   return 0;
 }
