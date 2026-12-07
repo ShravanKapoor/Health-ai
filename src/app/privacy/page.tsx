@@ -28,7 +28,7 @@ export default function Privacy() {
         <ul>
           <li>To run your account and show your own dashboard, diary, progress and insights (this is the service you asked for).</li>
           <li>To keep the service secure: limiting repeated sign-in attempts, stopping abuse, and fixing errors.</li>
-          <li>To send account emails you need, such as confirming your address or resetting your password. We don&apos;t send newsletters.</li>
+          <li>To send account emails you need, such as confirming your address or resetting your password. If you opt in, we also send a weekly summary of your own logs. We don&apos;t send newsletters or marketing.</li>
         </ul>
         <p>Weight, food and mood can count as health information. We process it only because you choose to enter it to use Health.AI, and you can delete it whenever you like.</p>
 
@@ -39,7 +39,7 @@ export default function Privacy() {
           <li><b>Vercel</b>: hosts the website.</li>
           <li><b>USDA FoodData Central</b> and <b>Open Food Facts</b>: when you search for a food, the search words (never your account) are sent to them.</li>
           <li><b>Sentry</b>: receives crash reports (error and page only), if error monitoring is switched on.</li>
-          <li><b>Resend</b>: delivers account emails, if set up.</li>
+          <li><b>Brevo</b> or <b>Resend</b>: deliver the weekly report email, only if you turn it on. Every report has a one-click unsubscribe link.</li>
           <li><b>Your browser&apos;s push service</b> (for example Google or Apple): delivers reminder notifications, if you turn them on. It sees only the reminder text.</li>
           <li><b>Google</b>: only if you choose &ldquo;Continue with Google&rdquo;.</li>
         </ul>

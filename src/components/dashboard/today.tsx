@@ -14,6 +14,7 @@ import { MacroBars } from "./macro-bars";
 import { SetupNotice } from "./setup-notice";
 import { MoodCard } from "./mood-card";
 import { Reminders } from "./reminders";
+import { Body3D } from "./body-3d";
 import { LevelCard, StreakChip } from "./level-card";
 import type { Badge } from "@/lib/gamify";
 import type { MoodLog } from "@/lib/logs";
@@ -29,12 +30,13 @@ type Props = {
   name: string; goal: Goal; units: "metric" | "imperial"; today: string; ready: boolean;
   foods: FoodLog[]; totals: Totals; waterMl: number; weight: WeightLog | null; prevWeight: WeightLog | null;
   mood: MoodLog | null;
+  heightCm: number;
   progress: { level: number; xp: number; next: number; floor: number; pct: number; streak: number; badges: Badge[] };
 };
 
 const card = (i: number) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 * i, type: "spring" as const, stiffness: 120, damping: 18 } });
 
-export function Today({ name, goal, units, today, ready, foods, totals, waterMl, weight, prevWeight, mood, progress }: Props) {
+export function Today({ name, goal, units, today, ready, foods, totals, waterMl, weight, prevWeight, mood, progress, heightCm }: Props) {
   const [sheet, setSheet] = useState<Meal | null>(null);
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
@@ -97,6 +99,11 @@ export function Today({ name, goal, units, today, ready, foods, totals, waterMl,
 
         <motion.section className="glass tile" {...card(6)}>
           <Reminders />
+        </motion.section>
+
+        <motion.section className="glass tile wide" {...card(7)}>
+          <div className="tile-head"><h2>Your body</h2><Link href="/dashboard/progress" className="link">Progress →</Link></div>
+          <Body3D compact heightCm={heightCm} startKg={Number(goal.start_weight_kg)} nowKg={weight?.weight_kg ?? Number(goal.start_weight_kg)} unit={units === "imperial" ? "lb" : "kg"} />
         </motion.section>
       </div>
 

@@ -29,6 +29,7 @@ export default async function DashboardPage() {
       prevWeight={day.prevWeight}
       mood={mood.mood}
       progress={progress}
+      heightCm={Number(profile?.height_cm) || 170}
     />
   );
 }

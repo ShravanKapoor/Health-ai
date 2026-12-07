@@ -8,6 +8,7 @@ import { FALLBACK_GOAL, kgToLb } from "@/lib/nutrition";
 import { CalorieBars, WeightLine } from "@/components/dashboard/charts";
 import { SetupNotice } from "@/components/dashboard/setup-notice";
 import { StatTiles } from "@/components/dashboard/stat-tiles";
+import { Body3D } from "@/components/dashboard/body-3d";
 
 export const metadata: Metadata = { title: "Progress" };
 const RANGES = [30, 90, 180] as const;
@@ -49,6 +50,11 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         { label: "Avg calories, 7 days", value: avgKcal, unit: "kcal", note: week.length ? `${week.length} of 7 days logged` : "Nothing logged this week" },
         { label: "Avg water, 7 days", value: avgWater, unit: "ml", note: `Target ${goal.water_ml.toLocaleString("en-US")} ml` },
       ]} />
+
+      <section className="glass chart-card">
+        <h2>Your body in 3D</h2>
+        <Body3D heightCm={Number(profile?.height_cm) || 170} startKg={Number(goal.start_weight_kg)} nowKg={data.weights.at(-1)?.weight_kg ?? Number(goal.start_weight_kg)} unit={imperial ? "lb" : "kg"} />
+      </section>
 
       <section className="glass chart-card">
         <div className="tile-head">

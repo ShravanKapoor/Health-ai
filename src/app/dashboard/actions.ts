@@ -136,3 +136,10 @@ export async function addFoods(items: FoodInput[]): Promise<ActionResult> {
   const { error } = await supabase.from("food_logs").insert(rows);
   return error ? fail("add foods", error) : done();
 }
+
+export async function setWeeklyEmail(on: boolean): Promise<ActionResult> {
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase.from("profiles").update({ weekly_email: !!on }).eq("id", user.id);
+  if (error && (error.code === "42703" || error.code === "PGRST204")) return { ok: false, error: "Weekly reports need supabase/migrations/0007_email.sql. Run it in the Supabase SQL Editor." };
+  return error ? fail("weekly email", error) : done();
+}

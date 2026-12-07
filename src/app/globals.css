@@ -598,3 +598,13 @@ a.seg-btn[aria-current="true"] { background: var(--glass-strong); box-shadow: 0 
 .tips { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--muted); }
 .add-row:disabled { color: var(--muted); cursor: default; text-decoration: none; }
 @media (max-width: 600px) { .plan-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* 3D body */
+.body3d { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+.body-stage { position: relative; height: 340px; cursor: grab; touch-action: pan-y; display: grid; place-items: center; }
+.body-stage:active { cursor: grabbing; }
+.body-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.body3d.compact .body-stage { height: 240px; }
+.body-info { display: grid; gap: 8px; justify-items: start; }
+.body-info .hint { margin: 0; }
+@media (max-width: 600px) { .body3d { grid-template-columns: minmax(0, 1fr); } }

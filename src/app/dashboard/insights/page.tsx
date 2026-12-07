@@ -12,6 +12,8 @@ import { BadgeGrid } from "@/components/dashboard/level-card";
 import { getProgress } from "@/lib/activity";
 import { getMoods } from "@/lib/logs";
 import { moodInsight } from "@/lib/insights";
+import { WeeklyEmail } from "@/components/dashboard/weekly-email";
+import { requireUser } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Insights" };
 
@@ -40,6 +42,9 @@ export default async function InsightsPage() {
   if (change !== null && imperial) change = kgToLb(change);
 
   const [progress, moods] = await Promise.all([getProgress(today, goal), getMoods(addDays(today, -29), today)]);
+  const { supabase, user } = await requireUser();
+  const { data: pref } = await supabase.from("profiles").select("weekly_email").eq("id", user.id).maybeSingle();
+  const weekly = Boolean((pref as { weekly_email?: boolean } | null)?.weekly_email);
   const s = summarize(days);
   const list = insights(days, { kcal: goal.kcal_target, protein: goal.protein_g, carbs: goal.carbs_g, fat: goal.fat_g, water: goal.water_ml, goal: goal.goal }, change, unit);
   const kcals = s.protein * 4 + s.carbs * 4 + s.fat * 9 || 1;
@@ -74,6 +79,7 @@ export default async function InsightsPage() {
       <InsightList items={[...list, ...moodInsight(moods, longer.days)]} />
       <h2 className="section-title">Badges <span className="hint">{progress.earned} of {progress.badges.length} earned · {progress.xp.toLocaleString("en-US")} XP</span></h2>
       <BadgeGrid badges={progress.badges} />
+      <WeeklyEmail on={weekly} email={user.email ?? "your email"} />
       <p className="hint">These insights are general guidance from your own logs, not medical advice.</p>
     </div>
   );
