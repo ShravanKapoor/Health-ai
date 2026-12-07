@@ -1,0 +1,63 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { isSupabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/env";
+
+const PROTECTED = ["/dashboard", "/onboarding"];
+const GUEST_ONLY = ["/login", "/signup"];
+
+const matches = (path: string, list: string[]) =>
+  list.some((p) => path === p || path.startsWith(p + "/"));
+
+/**
+ * Runs before every page: refreshes the Supabase session cookie and
+ * keeps signed-out visitors out of the app.
+ */
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  let response = NextResponse.next({ request });
+
+  if (!isSupabaseConfigured) {
+    if (matches(path, PROTECTED)) return redirectTo(request, "/login", path);
+    return response;
+  }
+
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet, headers) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        Object.entries(headers ?? {}).forEach(([k, v]) => response.headers.set(k, v));
+      },
+    },
+  });
+
+  // getClaims() verifies the JWT, so a forged cookie never counts as signed in.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims?.sub);
+
+  if (!signedIn && matches(path, PROTECTED)) return withCookies(redirectTo(request, "/login", path), response);
+  if (signedIn && matches(path, GUEST_ONLY)) return withCookies(redirectTo(request, "/dashboard"), response);
+
+  return response;
+}
+
+function redirectTo(request: NextRequest, to: string, next?: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = to;
+  url.search = "";
+  if (next) url.searchParams.set("next", next);
+  return NextResponse.redirect(url);
+}
+
+function withCookies(target: NextResponse, source: NextResponse) {
+  source.cookies.getAll().forEach((c) => target.cookies.set(c));
+  return target;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+};
