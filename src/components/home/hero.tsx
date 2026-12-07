@@ -40,7 +40,7 @@ export function Hero() {
           ))}
         </motion.h1>
         <motion.p className="hero-lead" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.6 }}>
-          Log a meal in seconds and watch your day fill up. Calories, protein, carbs and fat in one glance, with AI photo logging on the way. Free.
+          Log a meal in seconds and watch your day fill up. Calories, protein, carbs and fat in one glance, or just snap a photo and let AI log it. Free.
         </motion.p>
         <motion.div className="hero-ctas" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.6 }}>
           <Link href="/signup" className="btn btn-primary">Start tracking free</Link>
