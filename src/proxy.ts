@@ -16,6 +16,18 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   let response = NextResponse.next({ request });
 
+  // If Supabase falls back to the Site URL, the sign-in code lands on "/".
+  // Send it on to the callback so the login still completes.
+  const code = request.nextUrl.searchParams.get("code");
+  if (path === "/" && code) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    url.search = "";
+    url.searchParams.set("code", code);
+    url.searchParams.set("next", "/dashboard");
+    return NextResponse.redirect(url);
+  }
+
   if (!isSupabaseConfigured) {
     if (matches(path, PROTECTED)) return redirectTo(request, "/login", path);
     return response;
