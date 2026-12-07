@@ -104,7 +104,7 @@ export function PhotoStep({ day, meal, onBack, onDone }: { day: string; meal: Me
           {chosen.length ? `Add ${chosen.length} to ${MEAL_LABEL[meal]} · ${total} kcal` : "Add"}
         </button>
       </div>
-      <p className="hint">Photos are sent to Google Gemini to estimate nutrition and are not stored by Health.AI. Estimates can be off; adjust portions if needed.</p>
+      <p className="hint">Photos go to Google Gemini (free tier) to estimate nutrition, and Google may use them to improve its products. Health.AI does not store them. Avoid faces or personal details in the shot. Estimates can be off, so adjust portions if needed.</p>
     </div>
   );
 }
