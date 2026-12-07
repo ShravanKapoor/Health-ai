@@ -3,6 +3,7 @@ import { getProfile } from "@/lib/dal";
 import { AppNav } from "@/components/dashboard/app-nav";
 import { TzSync } from "@/components/tz-sync";
 import { Pwa } from "@/components/pwa";
+import { Coach } from "@/components/dashboard/coach";
 import { getToday } from "@/lib/today";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -14,6 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <AppNav name={profile.display_name || user.email || "You"} />
       <TzSync current={tz} />
       <Pwa />
+      <Coach />
       <main className="app-main">{children}</main>
     </div>
   );

@@ -7,6 +7,7 @@ import { MEALS, MEAL_LABEL, round1, scale, type Food, type Meal } from "@/lib/fo
 import { FormMessage } from "@/components/auth/auth-shell";
 import { Scanner } from "./scanner";
 import { VoiceStep } from "./voice-step";
+import { PhotoStep } from "./photo-step";
 
 const SOURCE_LABEL = { builtin: "Common", usda: "USDA", off: "Open Food Facts", custom: "Custom" } as const;
 
@@ -22,7 +23,7 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
   const [online, setOnline] = useState<{ q: string; foods: Food[]; offline: string[] } | null>(null);
   const [picked, setPicked] = useState<Food | null>(null);
   const [custom, setCustom] = useState(false);
-  const [mode, setMode] = useState<"search" | "scan" | "voice">("search");
+  const [mode, setMode] = useState<"search" | "scan" | "voice" | "photo">("search");
   const [meal, setMeal] = useState<Meal>(initialMeal);
   const inputRef = useRef<HTMLInputElement>(null);
   const term = q.trim();
@@ -68,7 +69,7 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
           >
             <header className="sheet-head">
               <div>
-                <h2>{picked ? picked.name : custom ? "Custom food" : mode === "scan" ? "Scan a barcode" : mode === "voice" ? "Say what you ate" : "Add food"}</h2>
+                <h2>{picked ? picked.name : custom ? "Custom food" : mode === "scan" ? "Scan a barcode" : mode === "voice" ? "Say what you ate" : mode === "photo" ? "Snap your meal" : "Add food"}</h2>
                 <p className="hint">{MEAL_LABEL[meal]} · {dayLabel}</p>
               </div>
               <button className="icon-btn" onClick={onClose} aria-label="Close"><X /></button>
@@ -87,6 +88,10 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
                 <motion.div key="scan" {...slide}>
                   <Scanner onFound={(f) => { setPicked(f); setMode("search"); }} onBack={() => setMode("search")} />
                 </motion.div>
+              ) : mode === "photo" ? (
+                <motion.div key="photo" {...slide}>
+                  <PhotoStep day={day} meal={meal} onBack={() => setMode("search")} onDone={onClose} />
+                </motion.div>
               ) : mode === "voice" ? (
                 <motion.div key="voice" {...slide}>
                   <VoiceStep day={day} meal={meal} onBack={() => setMode("search")} onDone={onClose} />
@@ -94,8 +99,9 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
               ) : (
                 <motion.div key="search" {...slide} className="sheet-body">
                   <div className="quick-modes">
-                    <button className="btn small" onClick={() => setMode("scan")}><ScanIcon /> Scan barcode</button>
-                    <button className="btn small" onClick={() => setMode("voice")}><MicIcon /> Voice or quick text</button>
+                    <button className="btn small" onClick={() => setMode("photo")}><CamIcon /> Photo</button>
+                    <button className="btn small" onClick={() => setMode("scan")}><ScanIcon /> Barcode</button>
+                    <button className="btn small" onClick={() => setMode("voice")}><MicIcon /> Voice</button>
                   </div>
                   <div className="search">
                     <Search />
@@ -261,6 +267,7 @@ function CustomStep({ initialName, day, meal, setMeal, onBack, onDone }: StepPro
 }
 
 const ScanIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M17 8v8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
+const CamIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8a4 4 0 0 0 0 8z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>;
 const MicIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
 const X = () => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
 const Search = () => <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;

@@ -3,6 +3,7 @@ import { AppNav } from "@/components/dashboard/app-nav";
 import { Today } from "@/components/dashboard/today";
 import type { FoodLog } from "@/lib/logs";
 import { gamify } from "@/lib/gamify";
+import { Coach } from "@/components/dashboard/coach";
 
 const PROGRESS = gamify({ today: "2026-12-07", foodDays: new Map(["2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"].map((d) => [d, { kcal: 2200, protein: 150, entries: 4 }])), waterDays: new Map([["2026-12-06", 2900]]), weighDays: ["2026-12-06"], moodDays: [], targets: { kcal: 2260, protein: 160, water: 2800 } });
 
@@ -23,6 +24,7 @@ export default function PreviewDashboard() {
           weight={{ logged_on: "2026-12-06", weight_kg: 79.4 }} prevWeight={null} mood={null} progress={PROGRESS}
         />
       </main>
+      <Coach />
     </div>
   );
 }

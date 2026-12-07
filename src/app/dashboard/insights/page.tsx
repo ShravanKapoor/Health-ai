@@ -48,6 +48,7 @@ export default async function InsightsPage() {
     <div className="page">
       <header className="page-head">
         <div><p className="hint">Insights · last 7 days</p><h1>How your week went</h1></div>
+        <a className="btn small" href="/dashboard/plan">✦ AI meal plan</a>
       </header>
       {!data.ready && <SetupNotice />}
       <StatTiles tiles={[
