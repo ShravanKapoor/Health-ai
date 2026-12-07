@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentGoal, getProfile } from "@/lib/dal";
-import { getDay, getMood } from "@/lib/logs";
+import { getActivity, getDay, getMood } from "@/lib/logs";
+import { googleHealthConfigured } from "@/lib/wearables/google";
 import { getProgress } from "@/lib/activity";
 import { getToday } from "@/lib/today";
 import { Today } from "@/components/dashboard/today";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Today" };
 export default async function DashboardPage() {
   const { today } = await getToday();
   const [{ profile }, g, day, mood] = await Promise.all([getProfile(), getCurrentGoal(), getDay(today), getMood(today)]);
+  const activity = await getActivity(today);
   const goal = g ?? FALLBACK_GOAL;
   const progress = await getProgress(today, goal);
   const first = (profile?.display_name ?? "").split(" ")[0];
@@ -30,6 +32,7 @@ export default async function DashboardPage() {
       mood={mood.mood}
       progress={progress}
       heightCm={Number(profile?.height_cm) || 170}
+      activity={{ ...activity, available: googleHealthConfigured() }}
     />
   );
 }

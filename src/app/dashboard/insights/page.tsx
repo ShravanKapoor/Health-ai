@@ -13,6 +13,7 @@ import { getProgress } from "@/lib/activity";
 import { getMoods } from "@/lib/logs";
 import { moodInsight } from "@/lib/insights";
 import { WeeklyEmail } from "@/components/dashboard/weekly-email";
+import { Reminders } from "@/components/dashboard/reminders";
 import { requireUser } from "@/lib/dal";
 
 export const metadata: Metadata = { title: "Insights" };
@@ -79,7 +80,10 @@ export default async function InsightsPage() {
       <InsightList items={[...list, ...moodInsight(moods, longer.days)]} />
       <h2 className="section-title">Badges <span className="hint">{progress.earned} of {progress.badges.length} earned · {progress.xp.toLocaleString("en-US")} XP</span></h2>
       <BadgeGrid badges={progress.badges} />
-      <WeeklyEmail on={weekly} email={user.email ?? "your email"} />
+      <div className="settings-row">
+        <WeeklyEmail on={weekly} email={user.email ?? "your email"} />
+        <section className="glass tile"><Reminders /></section>
+      </div>
       <p className="hint">These insights are general guidance from your own logs, not medical advice.</p>
     </div>
   );
