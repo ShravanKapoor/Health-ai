@@ -2,7 +2,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { addFood } from "@/app/dashboard/actions";
-import { searchBuiltin } from "@/lib/foods/builtin";
+import { BUILTIN, searchBuiltin } from "@/lib/foods/builtin";
 import { MEALS, MEAL_LABEL, round1, scale, type Food, type Meal } from "@/lib/foods/types";
 import { FormMessage } from "@/components/auth/auth-shell";
 import { Scanner } from "./scanner";
@@ -52,6 +52,20 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
     }, 350);
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [term]);
+
+  const [ai, setAi] = useState<{ q: string; foods: Food[]; error?: string } | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const estimate = async () => {
+    if (term.length < 2 || aiBusy) return;
+    setAiBusy(true);
+    try {
+      const res = await fetch("/api/ai/estimate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: term }) });
+      const data = await res.json().catch(() => ({}));
+      setAi(res.ok ? { q: term, foods: data.foods ?? [] } : { q: term, foods: [], error: data.error ?? "Couldn't estimate that." });
+    } catch { setAi({ q: term, foods: [], error: "Couldn't reach the AI. Check your connection." }); }
+    finally { setAiBusy(false); }
+  };
+  const aiHere = ai?.q === term ? ai : null;
 
   const results = useMemo(() => {
     const local = searchBuiltin(term, 8);
@@ -121,7 +135,25 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
                           </button>
                         </motion.li>
                       ))}
-                      {!loading && results.length === 0 && <li className="hint empty">No matches for “{q.trim()}”. Try a simpler word, or add it yourself.</li>}
+                      {aiHere?.foods.map((f, i) => (
+                        <motion.li key={f.id} initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: i * 0.05 }}>
+                          <button className="result ai" onClick={() => setPicked(f)}>
+                            <span className="r-name">{f.name}</span>
+                            <span className="r-meta">{f.serving} · <span className="src src-ai">✦ AI estimate</span></span>
+                            <span className="r-kcal nowrap">{f.kcal} kcal</span>
+                          </button>
+                        </motion.li>
+                      ))}
+                      {!loading && results.length === 0 && !aiHere?.foods.length && <li className="hint empty">No matches for “{term}” in the food databases.</li>}
+                      {!loading && !aiHere?.foods.length && (
+                        <li>
+                          <motion.button className={`ai-estimate${results.length === 0 ? " strong" : ""}`} onClick={estimate} disabled={aiBusy} whileTap={{ scale: 0.98 }}>
+                            {aiBusy ? <span className="spinner" aria-hidden="true" /> : <span aria-hidden="true">✦</span>}
+                            {aiBusy ? "Estimating…" : results.length === 0 ? `Estimate “${term}” with AI` : `Not here? Estimate “${term}” with AI`}
+                          </motion.button>
+                          {aiHere?.error && <p className="err-line" role="alert">{aiHere.error}</p>}
+                        </li>
+                      )}
                     </ul>
                   )}
                   {online?.q === term && online.offline.length ? <p className="hint">Some sources didn&apos;t answer ({online.offline.join(", ")}). Showing what we have.</p> : null}
@@ -137,7 +169,8 @@ function SheetContent({ onClose, day, meal: initialMeal, dayLabel }: Props) {
 const slide = { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, transition: { duration: 0.18 } };
 
 function Suggestions({ onPick }: { onPick: (f: Food) => void }) {
-  const picks = useMemo(() => ["Banana", "Egg, boiled", "Roti", "Rice, cooked", "Dal", "Chicken breast", "Oats", "Milk"].flatMap((n) => searchBuiltin(n, 1)), []);
+  const picks = useMemo(() => ["Banana", "Egg, boiled", "Roti / chapati", "White rice, cooked", "Dal (tadka)", "Chicken breast, grilled", "Oats, cooked with milk", "Milk, toned"]
+    .flatMap((n) => BUILTIN.filter((f) => f.name === n).map(({ tokens: _t, ...f }) => { void _t; return f as Food; })), []);
   return (
     <div className="suggest">
       <p className="hint">Quick picks</p>

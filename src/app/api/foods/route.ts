@@ -5,6 +5,7 @@ import { searchBuiltin } from "@/lib/foods/builtin";
 import { searchOpenFoodFacts, searchUsda } from "@/lib/foods/online";
 import type { Food } from "@/lib/foods/types";
 import { allow, RULES } from "@/lib/rate-limit";
+import { canonicalQuery } from "@/lib/foods/fuzzy";
 
 /** Food search for signed-in people: built-in list first, then USDA and Open Food Facts. */
 export async function GET(req: NextRequest) {
@@ -20,7 +21,8 @@ export async function GET(req: NextRequest) {
 
   const local = searchBuiltin(q, 8);
   const settle = async (p: Promise<Food[]>) => { try { return await p; } catch { return null; } };
-  const [usda, off] = await Promise.all([settle(searchUsda(q)), settle(searchOpenFoodFacts(q))]);
+  const online = canonicalQuery(q);
+  const [usda, off] = await Promise.all([settle(searchUsda(online)), settle(searchOpenFoodFacts(online))]);
 
   const seen = new Set<string>();
   const foods: Food[] = [];

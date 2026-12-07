@@ -75,7 +75,7 @@ export function Coach() {
               <input id="coach-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask anything about food or habits" maxLength={1500} autoComplete="off" />
               <button className="btn small btn-primary" disabled={busy || !text.trim()}>Send</button>
             </form>
-            <p className="hint fine">General guidance, not medical advice.</p>
+            <p className="hint fine">General guidance, not medical advice. Messages go to Google Gemini (free tier), which may use them to improve its products, so avoid personal details.</p>
           </motion.section>
         )}
       </AnimatePresence>
