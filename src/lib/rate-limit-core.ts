@@ -11,6 +11,8 @@ export const RULES = {
   writes: { bucket: "writes", max: 120, windowSec: 60 },
   export: { bucket: "export", max: 10, windowSec: 3600 },
   deleteAccount: { bucket: "delete-account", max: 5, windowSec: 3600 },
+  ai: { bucket: "ai", max: 10, windowSec: 60 },
+  wearableSync: { bucket: "wearable-sync", max: 6, windowSec: 600 },
   errorReport: { bucket: "error-report", max: 20, windowSec: 600 },
 } satisfies Record<string, Rule>;
 
