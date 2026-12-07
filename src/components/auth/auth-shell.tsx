@@ -44,7 +44,11 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
   );
 }
 
+/** Shown only once Google is switched on in Supabase and NEXT_PUBLIC_GOOGLE_AUTH=on is set. */
+export const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "on";
+
 export function GoogleButton({ next }: { next?: string }) {
+  if (!googleEnabled) return null;
   return (
     <form action={signInWithGoogle}>
       <input type="hidden" name="next" value={next ?? "/dashboard"} />

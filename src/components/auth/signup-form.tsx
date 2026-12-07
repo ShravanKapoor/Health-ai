@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { motion } from "motion/react";
 import { signUp, type AuthState } from "@/app/(auth)/actions";
-import { FormMessage, GoogleButton, SubmitButton } from "./auth-shell";
+import { FormMessage, GoogleButton, SubmitButton, googleEnabled } from "./auth-shell";
 
 function strength(pw: string) {
   let s = 0;
@@ -32,7 +32,7 @@ export function SignupForm() {
   return (
     <div className="auth-form">
       <GoogleButton next="/onboarding" />
-      <div className="divider"><span>or with email</span></div>
+      {googleEnabled && <div className="divider"><span>or with email</span></div>}
       <form action={action} className="auth-fields" noValidate>
         <div className="field">
           <label htmlFor="name">First name</label>

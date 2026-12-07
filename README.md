@@ -20,7 +20,7 @@ Without Supabase keys the homepage still works and sign-in shows a setup note. W
 2. **SQL Editor:** paste and run `supabase/migrations/0001_profiles_and_goals.sql`.
 3. **Project Settings > API:** copy the Project URL and the publishable key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 4. **Authentication > URL Configuration:** set Site URL to your live URL and add `http://localhost:3000/**` and `https://<your-site>/**` to Redirect URLs.
-5. **Google login (optional):** Authentication > Providers > Google. Create an OAuth client in Google Cloud Console with the redirect URL Supabase shows you.
+5. **Google login (optional):** Authentication > Providers > Google. Create an OAuth client in Google Cloud Console with the redirect URL Supabase shows you. Then set `NEXT_PUBLIC_GOOGLE_AUTH=on` and redeploy; the Google button stays hidden until you do.
 6. **Emails:** Supabase's built-in mailer is for testing only (a few emails an hour). For real users, add a free [Resend](https://resend.com) account under Authentication > SMTP Settings.
 
 ## Deploy (free)

@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, type AuthState } from "@/app/(auth)/actions";
-import { FormMessage, GoogleButton, SubmitButton } from "./auth-shell";
+import { FormMessage, GoogleButton, SubmitButton, googleEnabled } from "./auth-shell";
 
 export function LoginForm({ next, linkError }: { next?: string; linkError?: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signIn, { error: linkError });
   return (
     <div className="auth-form">
       <GoogleButton next={next} />
-      <div className="divider"><span>or with email</span></div>
+      {googleEnabled && <div className="divider"><span>or with email</span></div>}
       <form action={action} className="auth-fields" noValidate>
         <input type="hidden" name="next" value={next ?? "/dashboard"} />
         <div className="field">
