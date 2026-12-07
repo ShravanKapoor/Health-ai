@@ -41,9 +41,13 @@ export async function searchOpenFoodFacts(q: string): Promise<Food[]> {
 /** USDA FoodData Central: free key (DEMO_KEY works for light use). Values per 100 g. */
 export async function searchUsda(q: string): Promise<Food[]> {
   const key = process.env.USDA_API_KEY || "DEMO_KEY";
-  const url = new URL("https://api.nal.usda.gov/fdc/v1/foods/search");
-  url.search = new URLSearchParams({ api_key: key, query: q, pageSize: "10", dataType: "Foundation,SR Legacy,Survey (FNDDS)" }).toString();
-  const res = await fetch(url, { signal: AbortSignal.timeout(5000), next: { revalidate: 86400 } });
+  // POST with a JSON body: the GET form rejects "Survey (FNDDS)" in the query string.
+  const res = await fetch(`https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: q, pageSize: 10, dataType: ["Foundation", "SR Legacy", "Survey (FNDDS)"] }),
+    signal: AbortSignal.timeout(5000),
+  });
   if (!res.ok) return [];
   const data = (await res.json()) as { foods?: { fdcId: number; description: string; foodNutrients?: { nutrientNumber?: string; nutrientName?: string; unitName?: string; value?: number }[] }[] };
   const out: Food[] = [];
