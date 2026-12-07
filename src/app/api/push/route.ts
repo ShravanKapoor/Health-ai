@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { allow, RULES } from "@/lib/rate-limit";
 
 const sub = z.object({
   endpoint: z.string().url().max(1000).startsWith("https://"),
@@ -21,6 +22,7 @@ async function user() {
 export async function POST(req: NextRequest) {
   const u = await user();
   if (!u) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  if (!(await allow(u.supabase, RULES.writes, { userId: u.id }))) return NextResponse.json({ error: "Too many requests." }, { status: 429 });
   const p = sub.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: "Bad subscription." }, { status: 400 });
   const { endpoint, keys, tz, prefs } = p.data;

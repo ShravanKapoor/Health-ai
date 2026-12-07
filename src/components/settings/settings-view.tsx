@@ -19,7 +19,7 @@ export function SettingsView({ email, joined }: { email: string; joined: string 
 
       <section className="glass settings-card">
         <h2>Download my data</h2>
-        <p>Get a copy of everything Health.AI stores about you: your profile, goals, and every food, water, weight and mood entry, as one JSON file you can keep or move elsewhere.</p>
+        <p>Get a copy of everything Health.AI stores about you: your profile, goals, and every food, water, weight and mood entry, meal plan and reminder setting, as one JSON file you can keep or move elsewhere.</p>
         <a className="btn btn-primary" href="/api/account/export" download>Download my data</a>
       </section>
 

@@ -19,6 +19,7 @@ export default function Privacy() {
           <li><b>Account:</b> your email address and, if you sign in with Google, your Google name. Passwords are stored only as a secure hash by our sign-in provider; we never see them.</li>
           <li><b>Profile and goals:</b> name, year of birth, sex, height, starting weight, activity level, unit preference and the targets we work out from them.</li>
           <li><b>Your logs:</b> food entries, water, weight, and mood and energy check-ins, with the dates you log them.</li>
+          <li><b>Reminders:</b> if you turn on reminders, the push address your browser gives us, your time zone and which reminders you want. Turning reminders off or deleting your account removes it.</li>
           <li><b>Technical data:</b> a sign-in cookie that keeps you logged in, a cookie that remembers your time zone, and short-lived server logs (IP address, page, time) that our host keeps for security and debugging. If something crashes we record the error and the page it happened on, never what you typed.</li>
         </ul>
         <p>We don&apos;t use advertising, tracking pixels or analytics cookies, and we don&apos;t sell or share your data for marketing.</p>
@@ -39,6 +40,7 @@ export default function Privacy() {
           <li><b>USDA FoodData Central</b> and <b>Open Food Facts</b>: when you search for a food, the search words (never your account) are sent to them.</li>
           <li><b>Sentry</b>: receives crash reports (error and page only), if error monitoring is switched on.</li>
           <li><b>Resend</b>: delivers account emails, if set up.</li>
+          <li><b>Your browser&apos;s push service</b> (for example Google or Apple): delivers reminder notifications, if you turn them on. It sees only the reminder text.</li>
           <li><b>Google</b>: only if you choose &ldquo;Continue with Google&rdquo;.</li>
         </ul>
         <p>Some of these providers are outside your country. They are bound by their own data-protection terms. We will update this page and ask you first before any AI feature sends your photos or text to an AI service.</p>

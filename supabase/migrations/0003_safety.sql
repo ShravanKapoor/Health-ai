@@ -80,7 +80,7 @@ grant execute on function public.ping() to anon, authenticated;
 do $$
 declare t text;
 begin
-  foreach t in array array['profiles', 'goals', 'food_logs', 'water_logs', 'weight_logs', 'mood_logs'] loop
+  foreach t in array array['profiles', 'goals', 'food_logs', 'water_logs', 'weight_logs', 'mood_logs', 'push_subscriptions', 'meal_plans', 'ai_usage'] loop
     if to_regclass('public.' || t) is not null then
       execute format('revoke all on public.%I from anon', t);
     end if;
