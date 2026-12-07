@@ -6,11 +6,13 @@ import { Features } from "@/components/home/features";
 import { Closing } from "@/components/home/closing";
 import { SmoothScroll } from "@/components/home/smooth-scroll";
 
-export default function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+  const { deleted } = await searchParams;
   return (
     <>
       <SmoothScroll />
       <SiteNav />
+      {deleted === "1" && <p className="glass notice-bar" role="status">Your account and all of its data have been deleted. Thanks for trying Health.AI.</p>}
       <main>
         <Hero />
         <Demo />

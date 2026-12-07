@@ -312,7 +312,7 @@ a { color: inherit; }
   .app-nav { position: fixed; z-index: 30; left: 10px; right: 10px; bottom: 10px; top: auto; height: auto; flex-direction: row; align-items: center; padding: 6px; gap: 6px; border-radius: 22px; }
   .app-logo, .app-name, .avatar { display: none; }
   .app-nav ul { display: flex; flex: 1; justify-content: space-around; }
-  .app-link { flex-direction: column; gap: 2px; min-height: 52px; padding: 6px 10px; font-size: 12px; justify-content: center; }
+  .app-link { flex-direction: column; gap: 2px; min-height: 52px; padding: 6px 6px; font-size: 12px; justify-content: center; }
   .app-link small { display: none; }
   .app-user { margin: 0; display: block; }
   .sign-out { min-height: 44px; padding: 0 12px; font-size: 13px; }
@@ -536,3 +536,20 @@ a.seg-btn[aria-current="true"] { background: var(--glass-strong); box-shadow: 0 
 .switch input:checked + i { background: var(--mint); }
 .switch input:checked + i::after { translate: 16px 0; }
 .switch input:focus-visible + i { outline: 2px solid var(--mint); outline-offset: 2px; }
+
+/* Settings */
+.settings { max-width: 760px; }
+.settings-card { padding: clamp(18px, 3vw, 28px); display: grid; gap: 12px; justify-items: start; }
+.settings-card h2 { font-size: 22px; }
+.settings-card p { margin: 0; }
+.settings-list { display: grid; gap: 8px; margin: 0; width: 100%; }
+.settings-list div { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.settings-list dt { color: var(--muted); min-width: 120px; }
+.settings-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.danger-zone { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.delete-form { display: grid; gap: 12px; width: 100%; max-width: 360px; }
+.btn-danger { background: var(--danger); border-color: transparent; color: #fff; }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 85%, black); border-color: transparent; }
+.notice-bar { margin: 12px auto 0; max-width: 720px; padding: 12px 18px; text-align: center; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.settings .hint a, .prose a { text-decoration: underline; }

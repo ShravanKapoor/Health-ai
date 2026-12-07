@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/dashboard/diary", label: "Diary", soon: false, d: "M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2zM9 8h6M9 12h6" },
   { href: "/dashboard/progress", label: "Progress", soon: false, d: "M4 18l5-6 4 3 7-9" },
   { href: "/dashboard/insights", label: "Insights", soon: false, d: "M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z" },
+  { href: "/dashboard/settings", label: "Settings", soon: false, d: "M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4" },
 ];
 
 export function AppNav({ name }: { name: string }) {

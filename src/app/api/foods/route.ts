@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { searchBuiltin } from "@/lib/foods/builtin";
 import { searchOpenFoodFacts, searchUsda } from "@/lib/foods/online";
 import type { Food } from "@/lib/foods/types";
+import { allow, RULES } from "@/lib/rate-limit";
 
 /** Food search for signed-in people: built-in list first, then USDA and Open Food Facts. */
 export async function GET(req: NextRequest) {
@@ -11,6 +12,8 @@ export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  if (!(await allow(supabase, RULES.foodSearch, { userId: String(data.claims.sub) })))
+    return NextResponse.json({ error: "Too many searches. Wait a minute and try again." }, { status: 429, headers: { "Retry-After": "60" } });
 
   const q = (req.nextUrl.searchParams.get("q") ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
   if (q.length < 2) return NextResponse.json({ foods: [], sources: [] });
