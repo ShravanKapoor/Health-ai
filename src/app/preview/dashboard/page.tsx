@@ -21,7 +21,7 @@ export default function PreviewDashboard() {
           name="Shravan" units="metric" today={new Date().toISOString().slice(0, 10)} ready
           goal={{ goal: "lose", kcal_target: 2260, protein_g: 160, carbs_g: 263, fat_g: 63, water_ml: 2800, start_weight_kg: 80 }}
           foods={SAMPLE} totals={{ kcal: 1180, protein: 68, carbs: 150, fat: 38 }} waterMl={1250}
-          weight={{ logged_on: "2026-12-06", weight_kg: 79.4 }} prevWeight={null} mood={null} progress={PROGRESS}
+          weight={{ logged_on: "2026-12-06", weight_kg: 79.4 }} prevWeight={null} mood={null} progress={PROGRESS} heightCm={178}
         />
       </main>
       <Coach />
