@@ -13,6 +13,7 @@ import { FoodSheet } from "./food-sheet";
 import { MacroBars } from "./macro-bars";
 import { SetupNotice } from "./setup-notice";
 import { MoodCard } from "./mood-card";
+import { Reminders } from "./reminders";
 import { LevelCard, StreakChip } from "./level-card";
 import type { Badge } from "@/lib/gamify";
 import type { MoodLog } from "@/lib/logs";
@@ -92,6 +93,10 @@ export function Today({ name, goal, units, today, ready, foods, totals, waterMl,
 
         <motion.section className="glass tile wide" {...card(5)}>
           <LevelCard {...progress} />
+        </motion.section>
+
+        <motion.section className="glass tile" {...card(6)}>
+          <Reminders />
         </motion.section>
       </div>
 

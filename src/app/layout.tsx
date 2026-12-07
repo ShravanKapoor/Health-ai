@@ -10,6 +10,9 @@ const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], weight: [
 export const metadata: Metadata = {
   title: { default: "Health.AI: calorie tracking that feels alive", template: "%s · Health.AI" },
   description: "Track calories and macros in seconds, see your day fill up, and build healthier habits. Free.",
+  applicationName: "Health.AI",
+  appleWebApp: { capable: true, title: "Health.AI", statusBarStyle: "black-translucent" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
