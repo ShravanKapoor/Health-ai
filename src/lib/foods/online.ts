@@ -71,3 +71,32 @@ export async function searchUsda(q: string): Promise<Food[]> {
   }
   return out;
 }
+
+/** Open Food Facts product by barcode. Uses the pack's serving size when it has one. */
+export async function lookupBarcode(code: string): Promise<Food | null> {
+  const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=code,product_name,brands,nutriments,serving_size,serving_quantity`;
+  const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(6000), next: { revalidate: 86400 } });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { status?: number; product?: Record<string, unknown> };
+  const p = data.product;
+  if (!p || data.status === 0) return null;
+  const n = (p.nutriments ?? {}) as Record<string, unknown>;
+  const kcal100 = num(n["energy-kcal_100g"]);
+  const name = clean(p.product_name, 120);
+  if (!name || !Number.isFinite(kcal100)) return null;
+  const sq = num(p.serving_quantity);
+  const grams = Number.isFinite(sq) && sq > 0 && sq <= 1000 ? sq : 100;
+  const f = grams / 100;
+  return {
+    id: `off:${clean(p.code, 40) || code}`,
+    name,
+    brand: clean(p.brands, 80).split(",")[0] || undefined,
+    serving: grams === 100 ? "100 g" : clean(p.serving_size, 60) || `${grams} g`,
+    grams,
+    kcal: Math.round(kcal100 * f),
+    protein: round1((num(n.proteins_100g) || 0) * f),
+    carbs: round1((num(n.carbohydrates_100g) || 0) * f),
+    fat: round1((num(n.fat_100g) || 0) * f),
+    source: "off",
+  };
+}

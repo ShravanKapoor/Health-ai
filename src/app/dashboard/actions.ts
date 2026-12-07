@@ -99,3 +99,21 @@ export async function saveMood(d: string, mood: number, energy: number, note: st
   if (error && (error.code === "42P01" || error.code === "PGRST205")) return { ok: false, error: "Mood check-ins aren't set up yet. Run supabase/migrations/0004_mood.sql in the Supabase SQL Editor." };
   return error ? fail("save mood", error) : done();
 }
+
+/** Adds several foods at once (voice and photo logging). Each item uses the same rules as addFood. */
+export async function addFoods(items: FoodInput[]): Promise<ActionResult> {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 15) return { ok: false, error: "Add between 1 and 15 foods at a time." };
+  const rows = [];
+  const { supabase, user } = await requireUser();
+  for (const it of items) {
+    const p = foodSchema.safeParse(it);
+    if (!p.success) return { ok: false, error: `${String(it?.name ?? "A food")}: ${p.error.issues[0].message}` };
+    const v = p.data;
+    const kcal = Math.round(v.kcal * v.quantity);
+    if (kcal > 10000) return { ok: false, error: `${v.name}: that's more than 10,000 kcal.` };
+    const r1 = (x: number) => Math.min(9999, Math.round(x * v.quantity * 10) / 10);
+    rows.push({ user_id: user.id, eaten_on: v.day, meal: v.meal, name: v.name, brand: v.brand || null, serving: v.serving || null, quantity: Math.round(v.quantity * 100) / 100, kcal, protein_g: r1(v.protein), carbs_g: r1(v.carbs), fat_g: r1(v.fat), source: v.source, external_id: v.externalId || null });
+  }
+  const { error } = await supabase.from("food_logs").insert(rows);
+  return error ? fail("add foods", error) : done();
+}
