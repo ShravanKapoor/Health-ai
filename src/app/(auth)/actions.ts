@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, siteUrl } from "@/lib/supabase/env";
 import { safeNext } from "@/lib/safe-next";
+import { allow, clientIp, RULES } from "@/lib/rate-limit";
 
 export type AuthState = { error?: string; ok?: string; email?: string };
 
@@ -16,6 +17,7 @@ const password = z
   .regex(/[A-Za-z]/, "Include at least one letter")
   .regex(/[0-9]/, "Include at least one number");
 
+const SLOW_DOWN = "Too many attempts. Wait a few minutes and try again.";
 const NOT_READY = "Sign-in isn't connected yet. Add the Supabase keys (see README) and try again.";
 
 function friendly(message: string) {
@@ -41,6 +43,9 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   if (!parsed.success) return { error: parsed.error.issues[0].message, email: typed };
   if (!isSupabaseConfigured) return { error: NOT_READY, email: typed };
   const supabase = await createClient();
+  const ip = await clientIp();
+  if (!(await allow(supabase, RULES.signInIp, { anon: ip })) || !(await allow(supabase, RULES.signInEmail, { anon: parsed.data.email })))
+    return { error: SLOW_DOWN, email: typed };
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: friendly(error.message), email: typed };
   redirect(safeNext(form.get("next")));
@@ -54,6 +59,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   if (!parsed.success) return { error: parsed.error.issues[0].message, email: typed };
   if (!isSupabaseConfigured) return { error: NOT_READY, email: typed };
   const supabase = await createClient();
+  if (!(await allow(supabase, RULES.signUpIp, { anon: await clientIp() }))) return { error: SLOW_DOWN, email: typed };
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -81,6 +87,8 @@ export async function requestReset(_: AuthState, form: FormData): Promise<AuthSt
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   if (!isSupabaseConfigured) return { error: NOT_READY };
   const supabase = await createClient();
+  if (!(await allow(supabase, RULES.resetIp, { anon: await clientIp() })) || !(await allow(supabase, RULES.resetEmail, { anon: parsed.data })))
+    return { error: SLOW_DOWN };
   await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${await origin()}/auth/callback?next=/reset-password` });
   // Same answer whether or not the account exists, so emails can't be probed.
   return { ok: "If that email has an account, a reset link is on its way. It works for one hour." };

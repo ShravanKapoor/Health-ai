@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Outfit } from "next/font/google";
+import { headers } from "next/headers";
 import { MotionConfig } from "motion/react";
 import { PointerLight } from "@/components/pointer-light";
+import { ErrorListener } from "@/components/error-listener";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -22,13 +24,16 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Reading headers renders every page per request, so each one gets a fresh CSP nonce.
+  await headers();
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable}`}>
       <body>
         <div className="aurora" aria-hidden="true"><i /><i /><i /><i /></div>
         <MotionConfig reducedMotion="user">{children}</MotionConfig>
         <PointerLight />
+        <ErrorListener />
       </body>
     </html>
   );

@@ -52,7 +52,7 @@ export function SignupForm() {
         </div>
         <label className="check">
           <input type="checkbox" name="terms" required />
-          <span>I&apos;m 16 or older and agree to the <Link href="/privacy">privacy terms</Link></span>
+          <span>I&apos;m 16 or older and agree to the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link></span>
         </label>
         <FormMessage error={state.error} />
         <SubmitButton pending={pending}>Create account</SubmitButton>

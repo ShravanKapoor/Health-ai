@@ -1,0 +1,72 @@
+# Nightly, encrypted backup of the Supabase database (the free plan has no
+# point-in-time recovery). Kept as a workflow artifact for 90 days.
+#
+# Setup (Settings > Secrets and variables > Actions > New repository secret):
+#   SUPABASE_DB_URL    Supabase > Connect > "Session pooler" connection string,
+#                      with your database password filled in.
+#   BACKUP_PASSPHRASE  A long random passphrase. Save it in your password
+#                      manager: without it the backups can't be opened.
+# The repository is public, so the backup is encrypted before it is uploaded.
+# Restore steps: docs/backups.md
+name: Database backup
+on:
+  schedule:
+    - cron: "40 20 * * *" # 02:10 India time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$DB_URL" ]; then echo "SUPABASE_DB_URL not set yet, skipping."; echo "run=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ ${#PASSPHRASE} -lt 20 ]; then echo "::error::BACKUP_PASSPHRASE must be set and at least 20 characters. Refusing to upload an unencrypted backup."; exit 1; fi
+          echo "run=yes" >> "$GITHUB_OUTPUT"
+
+      - uses: supabase/setup-cli@v1
+        if: steps.check.outputs.run == 'yes'
+        with:
+          version: latest
+
+      - name: Dump roles, schema and data
+        if: steps.check.outputs.run == 'yes'
+        run: |
+          mkdir -p backup
+          # Newer CLI versions spell the flag --remote=, older ones --db-url.
+          dump() { supabase db dump --db-url "$DB_URL" "$@" || supabase db dump --remote="$DB_URL" "$@"; }
+          dump -f backup/roles.sql --role-only
+          dump -f backup/schema.sql
+          # data.sql includes auth.users (emails, password hashes), so accounts can be restored.
+          dump -f backup/data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+          for f in backup/*.sql; do test -s "$f" || { echo "::error::$f is empty"; exit 1; }; done
+          ls -la backup
+
+      - name: Encrypt
+        if: steps.check.outputs.run == 'yes'
+        run: |
+          name="health-ai-db-$(date -u +%Y-%m-%dT%H%M)"
+          tar -czf - backup | gpg --batch --yes --symmetric --cipher-algo AES256 --pinentry-mode loopback --passphrase-fd 3 -o "$name.tar.gz.gpg" 3<<<"$PASSPHRASE"
+          rm -rf backup
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          ls -la "$name.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.run == 'yes'
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error

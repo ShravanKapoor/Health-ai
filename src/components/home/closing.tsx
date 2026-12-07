@@ -20,6 +20,7 @@ export function Closing() {
           <Link href="/login">Log in</Link>
           <Link href="/signup">Sign up</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
         </nav>
       </footer>
     </>
